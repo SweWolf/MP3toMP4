@@ -1628,15 +1628,31 @@ namespace MP3toMP4
         // Video Quality (main window). Standard keeps the video small and fast. High: 1440p and up
         // gets better treatment from YouTube (as far as is known, VP9 and a higher bitrate for
         // every quality level, so Auto doesn't fall back to a blurry 360p/480p version of a
-        // 720p upload). A picture that isn't 16:9 gets black bars instead of being stretched.
+        // 720p upload). The frame is 2560x1440, or 1440x2560 when the first picture or video is
+        // portrait (taller than wide), so 9:16 material fills the frame. Anything with another
+        // shape gets black bars instead of being stretched.
         private bool HighQuality => cboVideoQuality.SelectedIndex == 1;
 
         private const int HighVideoWidth = 2560;
         private const int HighVideoHeight = 1440;
         private const string HighEncoderOptions = "-preset slow -crf 18";
-        private const string HighScaleFilter =
-            "scale=2560:1440:force_original_aspect_ratio=decrease:flags=lanczos," +
-            "pad=2560:1440:(ow-iw)/2:(oh-ih)/2,setsar=1";
+
+        /// <summary>High frame size for a first file: portrait (1440x2560) or landscape (2560x1440).</summary>
+        private static (int W, int H) HighFrameSize(string firstFile)
+        {
+            var (w, h) = GetImagePixelSize(firstFile);
+            return h > w ? (HighVideoHeight, HighVideoWidth) : (HighVideoWidth, HighVideoHeight);
+        }
+
+        private static string HighScaleFilter(int w, int h) =>
+            $"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos," +
+            $"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1";
+
+        private static string HighScaleFilterFor(string firstFile)
+        {
+            var (w, h) = HighFrameSize(firstFile);
+            return HighScaleFilter(w, h);
+        }
 
         private static string BuildSingleImageArgs(string image, string mp3, string mp4,
             string audioInputPrefix, string audioCodec, string audioFilter, bool high)
@@ -1647,7 +1663,7 @@ namespace MP3toMP4
                 $"-i \"{FfmpegPath(image)}\"",
                 $"{audioInputPrefix}-i \"{FfmpegPath(mp3)}\"",
                 "-c:v libx264", "-tune stillimage",
-                high ? $"{HighEncoderOptions} -vf \"{HighScaleFilter}\"" : "-vf \"scale=1280:-2\"",
+                high ? $"{HighEncoderOptions} -vf \"{HighScaleFilterFor(image)}\"" : "-vf \"scale=1280:-2\"",
                 "-r 30", "-pix_fmt yuv420p",
                 audioCodec,
             };
@@ -1699,7 +1715,7 @@ namespace MP3toMP4
                 $"-stream_loop -1 -i \"{FfmpegPath(video)}\"",
                 $"{audioInputPrefix}-i \"{FfmpegPath(mp3)}\"",
                 "-map 0:v", "-map 1:a",
-                "-c:v libx264", high ? $"{HighEncoderOptions} -vf \"{HighScaleFilter}\"" : "", "-r 30", "-pix_fmt yuv420p",
+                "-c:v libx264", high ? $"{HighEncoderOptions} -vf \"{HighScaleFilterFor(video)}\"" : "", "-r 30", "-pix_fmt yuv420p",
                 audioCodec,
             };
             if (!string.IsNullOrEmpty(audioFilter)) parts.Add(audioFilter);
@@ -1747,7 +1763,15 @@ namespace MP3toMP4
                 if (parts.Length == 2 &&
                     int.TryParse(parts[0], out int w) &&
                     int.TryParse(parts[1], out int h))
+                {
+                    // FFmpeg turns a clip with a 90/270 degree rotation flag (phone videos) upright,
+                    // so the picture it works with has width and height swapped.
+                    string rot = RunFfprobe($"-v error -select_streams v:0 -show_entries stream_side_data=rotation -of csv=p=0 \"{FfmpegPath(path)}\"");
+                    if (double.TryParse(rot, NumberStyles.Float, CultureInfo.InvariantCulture, out double deg) &&
+                        Math.Abs(Math.Abs(deg) % 180 - 90) < 1)
+                        return (h, w);
                     return (w, h);
+                }
                 return (1280, 720);
             }
 
@@ -1780,13 +1804,13 @@ namespace MP3toMP4
             string[] transitions)
         {
             // Standard: target size from the first image, both dimensions even (libx264 requirement).
-            // High: always 2560x1440.
+            // High: 2560x1440, or 1440x2560 when the first file is portrait.
             string sf;
             int outW, outH;
             if (high)
             {
-                sf = HighScaleFilter;
-                (outW, outH) = (HighVideoWidth, HighVideoHeight);
+                (outW, outH) = HighFrameSize(segments[0].FilePath);
+                sf = HighScaleFilter(outW, outH);
             }
             else
             {

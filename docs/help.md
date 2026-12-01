@@ -224,7 +224,8 @@ changes how the files follow each other. MP3 to MP4 remembers your choices for n
 You can use both effects at the same time.
 
 The video gets the size of the first picture or clip in the list (2560 × 1440 if
-[Video Quality](#output) is set to High). Other files that have a different
+[Video Quality](#output) is set to High, or 1440 × 2560 if the first file is portrait,
+taller than wide). Other files that have a different
 shape get black bars at the sides or at the top and bottom. (With Slow Zoom In the black bars
 zoom along with the picture.)
 
@@ -258,8 +259,9 @@ asked whether to overwrite it.
 - **Standard (720p)**: the picture is made 1280 pixels wide. This gives the smallest file and the
   fastest conversion.
 - **High (1440p for YouTube)**: the video is 2560 × 1440 pixels, and is encoded at a higher quality,
-  which takes longer. A picture that is not 16:9 is not stretched: it gets black bars at the sides
-  or at the top and bottom.
+  which takes longer. If the picture or clip (the first one, if you use several) is portrait,
+  taller than wide, the video is 1440 × 2560 pixels instead (new in the next version). A picture
+  that has another shape is not stretched: it gets black bars at the sides or at the top and bottom.
 
 Choose **High** if you upload to YouTube and the picture looks blurry when the quality is set to
 **Auto**. YouTube makes smaller copies of every video you upload, and it treats videos of 1440p and
