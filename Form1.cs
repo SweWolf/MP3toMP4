@@ -404,7 +404,9 @@ namespace MP3toMP4
                          "MP3 files (*.mp3)|*.mp3|" +
                          "FLAC files (*.flac)|*.flac|" +
                          "WAV files (*.wav)|*.wav|" +
-                         "All files (*.*)|*.*"
+                         "All files (*.*)|*.*",
+                // Start in the folder of the file that is already filled in (else Windows decides)
+                InitialDirectory = GetBrowseFolder(txtMP3File.Text) ?? ""
             };
 
             if (dlg.ShowDialog() != DialogResult.OK) return;
