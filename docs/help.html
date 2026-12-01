@@ -40,6 +40,7 @@ video files.</p>
 <ul>
 <li><a href="#mp3-file">MP3 File</a></li>
 <li><a href="#trim-to-a-range">Trim to a Range</a></li>
+<li><a href="#add-silence-at-the-end">Add Silence at the End</a></li>
 <li><a href="#single-imagevideo">Single Image/Video</a></li>
 <li><a href="#multiple-imagesvideos">Multiple Images/Videos</a></li>
 <li><a href="#include-lyrics-tag">Include Lyrics Tag</a></li>
@@ -156,6 +157,28 @@ a Range</strong>, leave <strong>Start at</strong> and <strong>End
 at</strong> empty, and enter the fade lengths.</p>
 <p>When the box is unchecked, the whole audio file is used and the fade
 fields are ignored.</p>
+<h3 id="add-silence-at-the-end">Add Silence at the End</h3>
+<p><strong>Add Silence at the End (s)</strong> (new in the next version)
+makes the video longer than the audio: the video continues for this many
+seconds after the audio has ended, and the sound is silent during that
+time. Type a number of seconds, for example <code>5</code> or
+<code>2.5</code>. 0 means no extra time.</p>
+<p>The extra time is added to the audio you use, so it also works
+together with <a href="#trim-to-a-range">Trim to a Range</a>: the
+silence comes after the trimmed and faded audio. It works in the same
+way for all kinds of pictures:</p>
+<ul>
+<li>With <strong>Multiple Images/Videos</strong>, the last row lasts
+until the end of the video, so it is shown during the silence too. To
+end a video with a few seconds of silent picture, add that picture as
+the last row and type the number of seconds here.</li>
+<li>With a single picture or clip, or a black screen or text, the same
+picture stays on screen during the silence. (A single clip keeps
+repeating.)</li>
+</ul>
+<p>Because the audio needs a filter to add the silence, an MP3 or AAC
+file is re-encoded (to AAC, or to FLAC in an MKV file) when this field
+is not 0.</p>
 <h3 id="single-imagevideo">Single Image/Video</h3>
 <p>Use this tab to show one thing during the whole video. Choose one of
 the three options on the left side of the tab. The preview on the right
@@ -493,7 +516,8 @@ video editors and all video sites. Choose MP4 if you are unsure.</p>
 is no loss of quality.</li>
 <li>Other formats (WAV, FLAC, OGG and so on) are converted to AAC, a
 high-quality compressed format.</li>
-<li>Trimmed or faded audio is always converted to AAC.</li>
+<li>Trimmed or faded audio, and audio with silence added at the end, is
+always converted to AAC.</li>
 </ul>
 <p><strong>MKV</strong> keeps 100% of the audio quality, even for WAV
 and FLAC files.</p>
@@ -503,8 +527,8 @@ like a ZIP file for audio: the sound is exactly the same, but it takes
 about half the space. (32-bit WAV files are copied unchanged, because
 FLAC can’t store them exactly.)</li>
 <li>All other audio is copied unchanged.</li>
-<li>Trimmed or faded audio is converted to FLAC, so no quality is lost
-there either.</li>
+<li>Trimmed or faded audio, and audio with silence added at the end, is
+converted to FLAC, so no quality is lost there either.</li>
 <li>The files are bigger than MP4 files, and some TVs, phones and video
 editors can’t play MKV. YouTube accepts MKV files.</li>
 </ul>

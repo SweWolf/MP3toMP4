@@ -54,6 +54,8 @@
             cboImageFile = new ComboBox();
             grpInput = new GroupBox();
             lblFadeOut = new Label();
+            lblSilenceEnd = new Label();
+            txtSilenceEnd = new TextBox();
             lblFadeIn = new Label();
             txtFadeOutLength = new TextBox();
             txtFadeInLength = new TextBox();
@@ -284,6 +286,8 @@
             // 
             grpInput.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             grpInput.Controls.Add(lblLength);
+            grpInput.Controls.Add(lblSilenceEnd);
+            grpInput.Controls.Add(txtSilenceEnd);
             grpInput.Controls.Add(lblFadeOut);
             grpInput.Controls.Add(lblFadeIn);
             grpInput.Controls.Add(txtFadeOutLength);
@@ -305,6 +309,25 @@
             grpInput.TabIndex = 0;
             grpInput.TabStop = false;
             grpInput.Text = "Input";
+            // 
+            // lblSilenceEnd
+            // 
+            lblSilenceEnd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblSilenceEnd.AutoSize = true;
+            lblSilenceEnd.Location = new Point(1050, 92);
+            lblSilenceEnd.Name = "lblSilenceEnd";
+            lblSilenceEnd.Size = new Size(190, 21);
+            lblSilenceEnd.TabIndex = 32;
+            lblSilenceEnd.Text = "Add Silence at the End (s)";
+            // 
+            // txtSilenceEnd
+            // 
+            txtSilenceEnd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            txtSilenceEnd.Location = new Point(1246, 89);
+            txtSilenceEnd.Name = "txtSilenceEnd";
+            txtSilenceEnd.Size = new Size(70, 29);
+            txtSilenceEnd.TabIndex = 7;
+            txtSilenceEnd.Text = "0";
             // 
             // lblFadeOut
             // 
@@ -399,7 +422,7 @@
             tabImage.Name = "tabImage";
             tabImage.SelectedIndex = 0;
             tabImage.Size = new Size(1382, 260);
-            tabImage.TabIndex = 7;
+            tabImage.TabIndex = 8;
             // 
             // tabSingle
             // 
@@ -622,7 +645,7 @@
             chkLyrics.Location = new Point(17, 425);
             chkLyrics.Name = "chkLyrics";
             chkLyrics.Size = new Size(149, 25);
-            chkLyrics.TabIndex = 8;
+            chkLyrics.TabIndex = 9;
             chkLyrics.Text = "Include Lyrics Tag";
             chkLyrics.UseVisualStyleBackColor = true;
             // 
@@ -1052,6 +1075,8 @@
         private TextBox txtInputEnd;
         private TextBox txtInputStart;
         private Label lblFadeOut;
+        private Label lblSilenceEnd;
+        private TextBox txtSilenceEnd;
         private Label lblFadeIn;
         private TextBox txtFadeOutLength;
         private TextBox txtFadeInLength;

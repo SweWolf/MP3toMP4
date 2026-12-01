@@ -17,6 +17,9 @@ namespace MP3toMP4
         public ProjectFileRef AudioFile { get; set; } = new();
         public ProjectTrim Trim { get; set; } = new();
 
+        /// <summary>Add Silence at the End: seconds, as typed. "0" for none.</summary>
+        public string SilenceAtEnd { get; set; } = "0";
+
         /// <summary>The selected tab: "Single" or "Multiple".</summary>
         public string Tab { get; set; } = "Single";
 

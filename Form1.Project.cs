@@ -63,6 +63,7 @@ namespace MP3toMP4
             txtInputEnd.TextChanged += Changed;
             txtFadeInLength.TextChanged += Changed;
             txtFadeOutLength.TextChanged += Changed;
+            txtSilenceEnd.TextChanged += Changed;
             tabImage.SelectedIndexChanged += Changed;
             radFile.CheckedChanged += Changed;
             radBlack.CheckedChanged += Changed;
@@ -394,6 +395,7 @@ namespace MP3toMP4
                     FadeIn = txtFadeInLength.Text.Trim(),
                     FadeOut = txtFadeOutLength.Text.Trim(),
                 },
+                SilenceAtEnd = txtSilenceEnd.Text.Trim(),
                 Tab = tabImage.SelectedTab == tabMultiple ? "Multiple" : "Single",
                 Single = new ProjectSingle
                 {
@@ -456,6 +458,7 @@ namespace MP3toMP4
                 txtInputEnd.Text = trim.End ?? "";
                 txtFadeInLength.Text = string.IsNullOrWhiteSpace(trim.FadeIn) ? "0" : trim.FadeIn;
                 txtFadeOutLength.Text = string.IsNullOrWhiteSpace(trim.FadeOut) ? "0" : trim.FadeOut;
+                txtSilenceEnd.Text = string.IsNullOrWhiteSpace(data.SilenceAtEnd) ? "0" : data.SilenceAtEnd;
 
                 var single = data.Single ?? new();
                 cboImageFile.Text = (single.ImageFile ?? new()).Resolve(projectFolder);

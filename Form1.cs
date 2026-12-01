@@ -268,6 +268,12 @@ namespace MP3toMP4
                 "Optional - leave blank for the start/end of the file.\n" +
                 "Time format: h:mm:ss.f, m:ss, or plain seconds (e.g. 1:23:45, 2:07, 90, 7.5) - '.' or ',' both work for the fraction.\n" +
                 "Or a percentage of the MP3 file's length (e.g. 45%).";
+            string silenceTooltip =
+                "Makes the video this many seconds longer than the audio. The audio is silent during the extra time, " +
+                "and the last picture or video in the list is shown for it.\n" +
+                "Leave it at 0 for no extra time. Plain seconds, e.g. 5 or 2.5.";
+            toolTip.SetToolTip(lblSilenceEnd, silenceTooltip);
+            toolTip.SetToolTip(txtSilenceEnd, silenceTooltip);
             toolTip.SetToolTip(txtInputStart, startEndTooltip);
             toolTip.SetToolTip(txtInputEnd, startEndTooltip);
 
@@ -298,6 +304,7 @@ namespace MP3toMP4
             txtInputStart.TextChanged += (_, _) => ScheduleRecalculateDurations();
             txtInputEnd.TextChanged += (_, _) => ScheduleRecalculateDurations();
             chkTrimToRange.CheckedChanged += (_, _) => ScheduleRecalculateDurations();
+            txtSilenceEnd.TextChanged += (_, _) => ScheduleRecalculateDurations();
 
             grdFiles.AllowDrop = true;
             grdFiles.DragEnter += GrdFiles_DragEnter;
@@ -378,6 +385,7 @@ namespace MP3toMP4
             txtInputEnd.Text = "";
             txtFadeInLength.Text = "0";
             txtFadeOutLength.Text = "0";
+            txtSilenceEnd.Text = "0";
 
             grdFiles.CancelEdit();
             grdFiles.Rows.Clear();
@@ -1222,19 +1230,28 @@ namespace MP3toMP4
             // Only MKV needs to know the PCM format, so MP4 skips the FFprobe run
             string? pcmCodec = mkv ? GetPcmCodec(mp3Path) : null;
 
-            if (!chkTrimToRange.Checked)
+            // Silence at the end needs a filter too, so the audio is re-encoded
+            double silence = GetSilenceSeconds();
+            bool trimOn = chkTrimToRange.Checked;   // the Start/End/Fade fields are ignored while hidden
+
+            if (!trimOn && silence <= 0)
                 return ("", UntrimmedAudioCodec(mp3Path, pcmCodec, mkv), "");
 
             TimeSpan totalDuration = GetMp3Duration(mp3Path);
-            bool hasStart = TryParseRangeValue(txtInputStart.Text, totalDuration, out var start);
-            bool hasEnd = TryParseRangeValue(txtInputEnd.Text, totalDuration, out var end);
-            TryParseFade(txtFadeInLength.Text, out double fadeIn);
-            TryParseFade(txtFadeOutLength.Text, out double fadeOut);
+            TimeSpan start = default, end = default;
+            bool hasStart = trimOn && TryParseRangeValue(txtInputStart.Text, totalDuration, out start);
+            bool hasEnd = trimOn && TryParseRangeValue(txtInputEnd.Text, totalDuration, out end);
+            double fadeIn = 0, fadeOut = 0;
+            if (trimOn)
+            {
+                TryParseFade(txtFadeInLength.Text, out fadeIn);
+                TryParseFade(txtFadeOutLength.Text, out fadeOut);
+            }
 
             bool hasTrim = hasStart || hasEnd;
             bool hasFade = fadeIn > 0 || fadeOut > 0;
 
-            if (!hasTrim && !hasFade)
+            if (!hasTrim && !hasFade && silence <= 0)
                 return ("", UntrimmedAudioCodec(mp3Path, pcmCodec, mkv), "");
 
             // Build the audio filter chain entirely in -af so FFmpeg controls the
@@ -1267,8 +1284,27 @@ namespace MP3toMP4
                 }
             }
 
+            // Silence after the (faded) audio. apad adds exactly this many seconds.
+            if (silence > 0)
+                filters.Add($"apad=pad_dur={silence.ToString("F3", CultureInfo.InvariantCulture)}");
+
             string filterArg = $"-af \"{string.Join(",", filters)}\"";
             return ("", ReencodedAudioCodec(pcmCodec, mkv), filterArg);
+        }
+
+        /// <summary>
+        /// Add Silence at the End (s): how long the video continues after the audio has ended.
+        /// 0 when the field is empty or not a positive number (Convert checks that first).
+        /// </summary>
+        private double GetSilenceSeconds() => TryParseFade(txtSilenceEnd.Text, out double s) ? s : 0;
+
+        private const int MaxSilenceSeconds = 3600;
+
+        /// <summary>The length of the finished video: the audio that is used plus the silence at the end.</summary>
+        private TimeSpan GetOutputLength(TimeSpan mp3Length)
+        {
+            TimeSpan audio = GetEffectiveAudioLength(mp3Length);
+            return audio > TimeSpan.Zero ? audio + TimeSpan.FromSeconds(GetSilenceSeconds()) : audio;
         }
 
         private static bool TryParseFade(string? input, out double seconds)
@@ -1325,6 +1361,19 @@ namespace MP3toMP4
                 return;
             }
 
+            // Add Silence at the End: blank means 0, anything else must be a number of seconds
+            string silenceText = txtSilenceEnd.Text.Trim();
+            if (silenceText.Length > 0 &&
+                !(double.TryParse(silenceText.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double silenceValue)
+                  && silenceValue >= 0 && silenceValue <= MaxSilenceSeconds))
+            {
+                MessageBox.Show($"Please enter the silence at the end as a number of seconds from 0 to {MaxSilenceSeconds}, for example 5.",
+                    AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSilenceEnd.Focus();
+                txtSilenceEnd.SelectAll();
+                return;
+            }
+
             // A bare file name (no folder) goes next to the audio file, like the grid's file names
             if (!Path.IsPathFullyQualified(mp4) && Path.GetFileName(mp4) == mp4)
             {
@@ -1342,7 +1391,7 @@ namespace MP3toMP4
             // (encoder buffering), so end the output at the audio's length. Copied audio is exact.
             if (audioCodec != "-c:a copy")
             {
-                TimeSpan outputLength = GetEffectiveAudioLength(GetMp3Duration(mp3));
+                TimeSpan outputLength = GetOutputLength(GetMp3Duration(mp3));
                 if (outputLength > TimeSpan.Zero)
                     audioFilter = $"{audioFilter} -t {outputLength.TotalSeconds.ToString("F3", CultureInfo.InvariantCulture)}".Trim();
             }
@@ -1399,7 +1448,7 @@ namespace MP3toMP4
             else
             {
                 TimeSpan mp3Duration = GetMp3Duration(mp3);
-                if (!TryBuildSegments(GetEffectiveAudioLength(mp3Duration), out var segments, out string segError))
+                if (!TryBuildSegments(GetOutputLength(mp3Duration), out var segments, out string segError))
                 {
                     MessageBox.Show(segError, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
@@ -1429,6 +1478,9 @@ namespace MP3toMP4
                 sb.AppendLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] MP4   : {mp4}");
                 logInfo = sb.ToString();
             }
+
+            if (GetSilenceSeconds() > 0)
+                logInfo += $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Silence: {GetSilenceSeconds().ToString("0.###", CultureInfo.InvariantCulture)} s added at the end\n";
 
             if (!EnsureOutputFolderExists(mp4)) return;
 
@@ -1473,7 +1525,10 @@ namespace MP3toMP4
             _lastLogFile = LogFiles.NewConversionLogFile();
             btnOpenLogFile.Enabled = true;
 
-            TimeSpan totalDuration = GetMp3Duration(mp3);
+            // For the progress bar: the length of the video, trim and silence included
+            TimeSpan mp3Length = GetMp3Duration(mp3);
+            TimeSpan totalDuration = GetOutputLength(mp3Length);
+            if (totalDuration <= TimeSpan.Zero) totalDuration = mp3Length;
             string? textWorkDir = null;
 
             try
