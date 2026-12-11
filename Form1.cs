@@ -932,6 +932,9 @@ namespace MP3toMP4
             catch { return false; }
         }
 
+        // Windows allows 32,767 characters in a command line, including the path of ffmpeg.exe: keep a margin
+        private const int MaxFFmpegArgsLength = 30000;
+
         /// <summary>
         /// MKV output: TagLib cannot write Matroska files, so the lyrics go in through FFmpeg instead, as a
         /// LYRICS tag, by adding a -metadata option just before the output file (always the last argument).
@@ -1523,7 +1526,22 @@ namespace MP3toMP4
                 logInfo += $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Silence: {GetSilenceSeconds().ToString("0.###", CultureInfo.InvariantCulture)} s added at the end\n";
 
             if (lyricsViaFFmpeg)
-                ffmpegArgs = AddLyricsMetadataArg(ffmpegArgs, mp3);
+            {
+                string withLyrics = AddLyricsMetadataArg(ffmpegArgs, mp3);
+                if (withLyrics.Length > MaxFFmpegArgsLength)
+                {
+                    // Windows would refuse to start FFmpeg ("The filename or extension is too long")
+                    var answer = MessageBox.Show(
+                        "The lyrics are too long to be included in an MKV file: the command that starts FFmpeg " +
+                        "would be longer than Windows allows.\n\n" +
+                        "Do you want to convert without the lyrics?\n" +
+                        "(The lyrics can be included if you save the video as MP4.)",
+                        AppTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                    if (answer != DialogResult.Yes) return;
+                }
+                else
+                    ffmpegArgs = withLyrics;
+            }
 
             if (!EnsureOutputFolderExists(mp4)) return;
 
