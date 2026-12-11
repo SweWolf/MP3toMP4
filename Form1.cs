@@ -932,6 +932,43 @@ namespace MP3toMP4
             catch { return false; }
         }
 
+        /// <summary>
+        /// MKV output: TagLib cannot write Matroska files, so the lyrics go in through FFmpeg instead, as a
+        /// LYRICS tag, by adding a -metadata option just before the output file (always the last argument).
+        /// </summary>
+        private static string AddLyricsMetadataArg(string ffmpegArgs, string audioPath)
+        {
+            string? lyrics = null;
+            try
+            {
+                using var src = TagLib.File.Create(audioPath);
+                lyrics = src.Tag.Lyrics;
+            }
+            catch { }
+            if (string.IsNullOrWhiteSpace(lyrics)) return ffmpegArgs;
+
+            int outputStart = ffmpegArgs.LastIndexOf('"', ffmpegArgs.Length - 2);   // opening quote of the output path
+            if (outputStart < 0 || !ffmpegArgs.EndsWith('"')) return ffmpegArgs;
+
+            return ffmpegArgs.Insert(outputStart, "-metadata " + QuoteWindowsArg("lyrics=" + lyrics) + " ");
+        }
+
+        // Quotes one argument for a Windows command line (CommandLineToArgvW rules)
+        private static string QuoteWindowsArg(string value)
+        {
+            var sb = new System.Text.StringBuilder("\"");
+            int backslashes = 0;
+            foreach (char c in value)
+            {
+                if (c == '\\') { backslashes++; continue; }
+                if (c == '"') sb.Append('\\', backslashes * 2 + 1).Append('"');
+                else sb.Append('\\', backslashes).Append(c);
+                backslashes = 0;
+            }
+            sb.Append('\\', backslashes * 2).Append('"');
+            return sb.ToString();
+        }
+
         private static void WriteLyricsToMp4(string mp3Path, string mp4Path)
         {
             try
@@ -1402,6 +1439,9 @@ namespace MP3toMP4
             List<double>? segmentEnds = null;  // Multiple mode: end time (s) of each grid row, for the progress highlight
             string[]? videoTextLines = null;   // Text mode: written to temp files just before FFmpeg runs
 
+            // (MKV gets its lyrics from FFmpeg, see AddLyricsMetadataArg; MP4 is tagged after the conversion)
+            bool lyricsViaFFmpeg = chkLyrics.Checked && IsMkv(mp4);
+
             if (!multiMode)
             {
                 string image = cboImageFile.Text.Trim();
@@ -1482,6 +1522,9 @@ namespace MP3toMP4
             if (GetSilenceSeconds() > 0)
                 logInfo += $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Silence: {GetSilenceSeconds().ToString("0.###", CultureInfo.InvariantCulture)} s added at the end\n";
 
+            if (lyricsViaFFmpeg)
+                ffmpegArgs = AddLyricsMetadataArg(ffmpegArgs, mp3);
+
             if (!EnsureOutputFolderExists(mp4)) return;
 
             // --- Overwrite check ---
@@ -1539,7 +1582,7 @@ namespace MP3toMP4
 
                 await RunFFmpegAsync(ffmpeg, ffmpegArgs, totalDuration, mp4, _lastLogFile, logInfo, textWorkDir);
 
-                if (chkLyrics.Checked)
+                if (chkLyrics.Checked && !IsMkv(mp4))
                     WriteLyricsToMp4(mp3, mp4);
 
                 btnOpenFile.Enabled = File.Exists(mp4);
