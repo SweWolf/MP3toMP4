@@ -2270,12 +2270,15 @@ namespace MP3toMP4
 
         /// <summary>
         /// The colors the app sets itself (the standard controls follow the style by themselves):
-        /// the "new version" menu item is green, a lighter green on dark; the progress bar paints itself.
+        /// the "new version" menu item is green, a lighter green on dark (amber in Custom when the text color is green too); the progress bar paints itself.
         /// </summary>
         private void ApplyStyleColors()
         {
             bool dark = StyleManager.IsDark;
-            menuNewVersion.ForeColor = dark ? Color.FromArgb(110, 215, 155) : Color.Green;
+            // Custom with a greenish text color: amber instead, so the item still stands out
+            float hue = StyleManager.TextColor.GetHue();
+            menuNewVersion.ForeColor = StyleManager.IsCustom && hue is >= 70f and <= 170f ? Color.FromArgb(255, 190, 60)
+                                     : dark ? Color.FromArgb(110, 215, 155) : Color.Green;
             progressBar.Invalidate();
 
             // The tab control paints itself (StyledTabControl); the pages get one color of our own in both styles
