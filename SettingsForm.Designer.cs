@@ -233,7 +233,7 @@ namespace MP3toMP4
             lblStyleHint.Location = new Point(10, 52);
             lblStyleHint.Name = "lblStyleHint";
             lblStyleHint.TabIndex = 1;
-            lblStyleHint.Text = "The new style is used the next time the program starts.";
+            lblStyleHint.Text = "A new style is used from the next start. You can restart when you click OK.";
             //
             // lblOptimizeAudioFor
             //

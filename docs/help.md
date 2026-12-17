@@ -485,7 +485,9 @@ It is not used for MKV files, which always keep the full quality.
   A color that is too dark to read on the dark background is made lighter. The check marks and the
   frames around the selected control keep the color of Windows.
 
-The new style is used the next time MP3 to MP4 starts.
+A new style is used from the next start. When you change the style (or, for Custom, the text color) and
+click **OK**, the program asks whether to restart now. If you choose **Yes**, the open project, or the work
+that has no project yet, is opened again after the restart.
 
 If a text color makes the windows hard to read, start the program with `--safe-appearance` (add it at the
 end of the Target of a shortcut), or hold **Shift** while it starts. That run uses the System style and

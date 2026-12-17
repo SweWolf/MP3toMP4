@@ -2377,6 +2377,14 @@ namespace MP3toMP4
                 try { if (File.Exists(mp4)) File.Delete(mp4); } catch { }
             }
 
+            // A restart opens the same work again: the project, or the draft of work that has no project
+            // (the draft gets its latest changes first, EndDraftSession below leaves it behind)
+            if (_restartRequested)
+            {
+                if (_projectPath == null && HasWork) UpdateDraft();
+                _restartTarget = _projectPath ?? (HasWork ? _draftPath : null);
+            }
+
             // A normal close: the draft gets the latest changes, and the next start has nothing to ask
             EndDraftSession();
 
@@ -2406,11 +2414,53 @@ namespace MP3toMP4
 
         private void menuSettings_Click(object? sender, EventArgs e)
         {
+            string styleBefore = AppSettings.AppStyle + "|" + AppSettings.CustomColor;
             using var form = new SettingsForm();
             form.ShowDialog(this);
+            // The style is only used from the next start (windows that are open cannot be themed again): offer to restart now
+            string styleAfter = AppSettings.AppStyle + "|" + AppSettings.CustomColor;
+            bool styleChanged = AppSettings.AppStyle != styleBefore.Split('|')[0]
+                                || (AppSettings.AppStyle == "Custom" && styleAfter != styleBefore);
+            if (styleChanged && MessageBox.Show(this,
+                    $"The new style is not used until {AppTitle} is restarted.\n\nDo you want to restart it now?",
+                    AppTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                RestartApp();
             // Autosave Projects may have been changed
             menuAutosave.Checked = AutosaveOn;
             CheckProjectChanges();
+        }
+
+        private bool _restartRequested;
+        private string? _restartTarget;
+
+        /// <summary>
+        /// Closes the window the normal way (so a project is saved or the questions about it are asked, and
+        /// a running conversion is asked about) and then starts the program again with the same work:
+        /// the open project, or the draft of the work that has no project. If the user cancels one of the
+        /// questions, the window stays and nothing restarts.
+        /// </summary>
+        private void RestartApp()
+        {
+            _restartRequested = true;
+            Close();
+            _restartRequested = false;   // only reached when the window stayed open
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            if (!_restartRequested) return;
+            try
+            {
+                var start = new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = false };
+                if (_restartTarget != null) start.ArgumentList.Add(_restartTarget);
+                Process.Start(start);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"{AppTitle} could not be restarted:\n{ex.Message}\n\nStart it yourself to use the new style.",
+                    AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void aboutToolStripMenuItem_Click(object? sender, EventArgs e)
