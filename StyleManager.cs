@@ -99,6 +99,10 @@ namespace MP3toMP4
         public static Color DimTextColor =>
             _custom ? Mix(_customColor, DarkBackground, 0.45) : IsDark ? Color.FromArgb(150, 150, 150) : SystemColors.GrayText;
 
+        /// <summary>The color of the frames and borders the app paints itself in Custom: the text color, much dimmer.</summary>
+        public static Color BorderColor =>
+            _custom ? Mix(_customColor, DarkBackground, 0.55) : IsDark ? Color.FromArgb(100, 100, 100) : Color.FromArgb(180, 180, 180);
+
         /// <summary>The color of the accents the app paints itself: the user's color in Custom, otherwise the Windows accent color.</summary>
         public static Color AccentColor => _custom ? _customColor : WindowsAccentColor();
 
@@ -158,6 +162,17 @@ namespace MP3toMP4
                             combo.FlatStyle = FlatStyle.Flat;
                             combo.ForeColor = TextColor;
                             break;
+                        case TextBox { BorderStyle: not BorderStyle.None } box:
+                            box.ForeColor = TextColor;
+                            new EditBorder(box);
+                            break;
+                        case NumericUpDown { BorderStyle: not BorderStyle.None } number:
+                            number.ForeColor = TextColor;
+                            new EditBorder(number);   // not the Paint event: the number box draws its own border after raising it
+                            break;
+                        case DataGridView { BorderStyle: not BorderStyle.None } grid:
+                            new EditBorder(grid);   // the frame around the list
+                            break;
                         case TextBoxBase or NumericUpDown or CheckBox or RadioButton or GroupBox:
                             control.ForeColor = TextColor;
                             break;
@@ -193,7 +208,7 @@ namespace MP3toMP4
             button.FlatStyle = FlatStyle.Flat;
             button.UseVisualStyleBackColor = false;
             button.BackColor = Color.FromArgb(55, 55, 55);
-            button.FlatAppearance.BorderColor = Color.FromArgb(110, 110, 110);
+            button.FlatAppearance.BorderColor = BorderColor;
             button.FlatAppearance.MouseOverBackColor = Color.FromArgb(75, 75, 75);
             button.FlatAppearance.MouseDownBackColor = Color.FromArgb(90, 90, 90);
 
@@ -224,6 +239,92 @@ namespace MP3toMP4
                     ControlPaint.DrawFocusRectangle(e.Graphics, face, TextColor, button.BackColor);
                 }
             };
+        }
+
+        /// <summary>
+        /// A flat frame of 1 px in the border color (the text color while the box has the focus). A 3D frame is 2 px
+        /// wide: the second pixel is painted in the box's own color, so it looks like a plain frame with a little room.
+        /// </summary>
+        private static void DrawFrame(Graphics g, int width, int height, bool focused, Color inner, bool thick)
+        {
+            using var brush = new SolidBrush(focused ? TextColor : BorderColor);
+            g.FillRectangle(brush, 0, 0, width, 1);
+            g.FillRectangle(brush, 0, height - 1, width, 1);
+            g.FillRectangle(brush, 0, 0, 1, height);
+            g.FillRectangle(brush, width - 1, 0, 1, height);
+            if (!thick) return;
+            using var fill = new SolidBrush(inner);
+            g.FillRectangle(fill, 1, 1, width - 2, 1);
+            g.FillRectangle(fill, 1, height - 2, width - 2, 1);
+            g.FillRectangle(fill, 1, 1, 1, height - 2);
+            g.FillRectangle(fill, width - 2, 1, 1, height - 2);
+        }
+
+        /// <summary>
+        /// The border of a text box is drawn by Windows (white in the dark mode). This draws it again, in the
+        /// border color, or in the text color while the box has the focus (the thin line under the box that
+        /// Windows 11 adds is covered too).
+        /// </summary>
+        private sealed class EditBorder : NativeWindow
+        {
+            private const int WM_NCPAINT = 0x85, WM_PRINT = 0x317;
+            private const long PRF_NONCLIENT = 0x2;
+            private const uint RDW_INVALIDATE = 0x1, RDW_FRAME = 0x400;
+            private const int WM_PAINT = 0xF, WM_PRINTCLIENT = 0x318;
+            private readonly Control _box;
+            private readonly bool _client;   // a number box and a list have their border in the client area, a text box outside it
+
+            public EditBorder(Control box)
+            {
+                _client = box is NumericUpDown or DataGridView;
+                _box = box;
+                if (box.IsHandleCreated) AssignHandle(box.Handle);
+                box.HandleCreated += (_, _) => AssignHandle(box.Handle);
+                box.HandleDestroyed += (_, _) => ReleaseHandle();
+                box.Enter += (_, _) => Redraw();
+                box.Leave += (_, _) => Redraw();
+                box.GotFocus += (_, _) => Redraw();
+                box.LostFocus += (_, _) => Redraw();
+                box.EnabledChanged += (_, _) => Redraw();
+            }
+
+            private void Redraw()
+            {
+                if (!_box.IsHandleCreated) return;
+                if (_client) _box.Invalidate();
+                if (_box is not NumericUpDown) RedrawWindow(_box.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_FRAME);
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                base.WndProc(ref m);
+                if (_client)
+                {
+                    if (m.Msg == WM_PAINT || m.Msg == WM_PRINTCLIENT)
+                    {
+                        using var cg = m.Msg == WM_PAINT ? Graphics.FromHwnd(Handle) : Graphics.FromHdc(m.WParam);
+                        DrawFrame(cg, _box.Width, _box.Height, _box.ContainsFocus, _box.BackColor, _box is NumericUpDown { BorderStyle: BorderStyle.Fixed3D });
+                    }
+                    if (_box is NumericUpDown) return;
+                }
+                bool print = m.Msg == WM_PRINT && (m.LParam.ToInt64() & PRF_NONCLIENT) != 0;   // PrintWindow, used by screenshots
+                if (m.Msg != WM_NCPAINT && !print) return;
+                IntPtr dc = print ? m.WParam : GetWindowDC(Handle);
+                if (dc == IntPtr.Zero) return;
+                try
+                {
+                    using var g = Graphics.FromHdc(dc);
+                    DrawFrame(g, _box.Width, _box.Height, _box.Focused, _box.BackColor, _box is TextBox { BorderStyle: BorderStyle.Fixed3D });
+                }
+                finally
+                {
+                    if (!print) ReleaseDC(Handle, dc);
+                }
+            }
+
+            [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetWindowDC(IntPtr hWnd);
+            [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+            [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprc, IntPtr hrgn, uint flags);
         }
 
         /// <summary>"#RRGGBB" to a color, or null when the text is not one.</summary>

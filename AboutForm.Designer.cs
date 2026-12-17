@@ -19,7 +19,7 @@ namespace MP3toMP4
             lblVersion = new Label();
             lblUpdateStatus = new Label();
             pnlContent = new Panel();
-            grpFfmpeg = new GroupBox();
+            grpFfmpeg = new StyledGroupBox();
             lblFfmpegVer = new Label();
             lblFfmpegVerHeader = new Label();
             lnkFfmpeg = new LinkLabel();
@@ -254,7 +254,7 @@ namespace MP3toMP4
         private Label lblVersion;
         private Label lblUpdateStatus;
         private Panel pnlContent;
-        private GroupBox grpFfmpeg;
+        private StyledGroupBox grpFfmpeg;
         private Label lblFfmpegVerHeader;
         private LinkLabel lnkFfmpeg;
         private Label label1;

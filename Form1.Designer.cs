@@ -35,7 +35,7 @@
             btnBrowseForMp3File = new Button();
             btnBrowsForImageFile = new Button();
             btnAdd = new Button();
-            grpEffects = new GroupBox();
+            grpEffects = new StyledGroupBox();
             lblTransition = new Label();
             cboTransition = new ComboBox();
             cboTransitionVariant = new ComboBox();
@@ -52,7 +52,7 @@
             label1 = new Label();
             label2 = new Label();
             cboImageFile = new ComboBox();
-            grpInput = new GroupBox();
+            grpInput = new StyledGroupBox();
             lblFadeOut = new Label();
             lblSilenceEnd = new Label();
             txtSilenceEnd = new TextBox();
@@ -79,7 +79,7 @@
             colStart = new DataGridViewTextBoxColumn();
             colDuration = new DataGridViewTextBoxColumn();
             chkLyrics = new CheckBox();
-            groupBox2 = new GroupBox();
+            groupBox2 = new StyledGroupBox();
             txtMP4File = new TextBox();
             lblVideoQuality = new Label();
             cboVideoQuality = new ComboBox();
@@ -1005,8 +1005,8 @@
         private ComboBox cboImageFile;
         private Button btnBrowseForMp3File;
         private Button btnBrowsForImageFile;
-        private GroupBox grpInput;
-        private GroupBox groupBox2;
+        private StyledGroupBox grpInput;
+        private StyledGroupBox groupBox2;
         private TextBox txtMP4File;
         private LinkLabel lnkVideoFile;
         private Label lblVideoQuality;
@@ -1061,7 +1061,7 @@
         private DataGridViewTextBoxColumn colStart;
         private DataGridViewTextBoxColumn colDuration;
         private PictureBox pictureBox2;
-        private GroupBox grpEffects;
+        private StyledGroupBox grpEffects;
         private Label lblTransition;
         private ComboBox cboTransition;
         private ComboBox cboTransitionVariant;

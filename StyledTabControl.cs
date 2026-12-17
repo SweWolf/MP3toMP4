@@ -111,7 +111,7 @@ namespace MP3toMP4
             Graphics g = e.Graphics;
             Color page = PageColor;
             bool dark = StyleManager.IsDark;
-            Color border = dark ? ControlPaint.Light(page, 0.35f) : Color.FromArgb(185, 185, 185);
+            Color border = StyleManager.IsCustom ? StyleManager.BorderColor : dark ? ControlPaint.Light(page, 0.35f) : Color.FromArgb(185, 185, 185);
             Color idle = dark ? ControlPaint.Dark(page, 0.3f) : Color.FromArgb(226, 226, 226);
             Color hover = dark ? ControlPaint.Light(page, 0.25f) : Color.FromArgb(212, 212, 212);
             Color text = StyleManager.TextColor;

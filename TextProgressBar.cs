@@ -36,7 +36,7 @@ namespace MP3toMP4
             }
 
             // Border
-            ControlPaint.DrawBorder(g, rect, dark ? Color.FromArgb(100, 100, 100) : Color.FromArgb(180, 180, 180), ButtonBorderStyle.Solid);
+            ControlPaint.DrawBorder(g, rect, StyleManager.BorderColor, ButtonBorderStyle.Solid);
 
             // Percentage text — drawn twice for a readable outline effect
             string text     = $"{percent * 100:0}%";
@@ -46,12 +46,15 @@ namespace MP3toMP4
             float ty        = (rect.Height - textSize.Height) / 2f;
 
             // Outline in the opposite color (draw at offsets): white around dark text, black around white text
-            using (var outline = new SolidBrush(Color.FromArgb(200, darkText ? Color.White : Color.Black)))
+            // Custom: while the text is mostly on the empty part of the bar, it has the user's text color
+            bool ownColor = StyleManager.IsCustom && percent <= 0.5f;
+            using (var outline = new SolidBrush(Color.FromArgb(200, darkText && !ownColor ? Color.White : Color.Black)))
                 foreach (var offset in new[] { (-1,-1),(1,-1),(-1,1),(1,1) })
                     g.DrawString(text, font, outline, tx + offset.Item1, ty + offset.Item2);
 
             // The text on top
-            g.DrawString(text, font, darkText ? Brushes.Black : Brushes.White, tx, ty);
+            using var textBrush = new SolidBrush(ownColor ? StyleManager.TextColor : darkText ? Color.Black : Color.White);
+            g.DrawString(text, font, textBrush, tx, ty);
         }
     }
 }

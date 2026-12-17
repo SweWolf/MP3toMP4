@@ -482,8 +482,9 @@ It is not used for MKV files, which always keep the full quality.
 - **Dark**: always dark colors.
 - **Custom**: dark colors with a **Text color** of your own. Click the colored button next to **Text color** to
   choose it. The color is also used for the line on the selected tab, the progress bar and the links.
-  A color that is too dark to read on the dark background is made lighter. The check marks and the
-  frames around the selected control keep the color of Windows.
+  The frames around groups, boxes, buttons and the list get a dimmer version of the same color, and the
+  box you are typing in gets the full color. A color that is too dark to read on the dark background is
+  made lighter. The check marks keep the color of Windows.
 
 A new style is used from the next start. When you change the style (or, for Custom, the text color) and
 click **OK**, the program asks whether to restart now. If you choose **Yes**, the open project, or the work

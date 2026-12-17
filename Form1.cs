@@ -2297,7 +2297,7 @@ namespace MP3toMP4
             // The grid: its headers and background come from the visual style (light), so dark colors are set by hand
             grdFiles.EnableHeadersVisualStyles = !dark;
             grdFiles.BackgroundColor = dark ? Color.FromArgb(45, 45, 45) : SystemColors.AppWorkspace;
-            grdFiles.GridColor = dark ? Color.FromArgb(80, 80, 80) : SystemColors.ControlDark;
+            grdFiles.GridColor = StyleManager.IsCustom ? StyleManager.BorderColor : dark ? Color.FromArgb(80, 80, 80) : SystemColors.ControlDark;
             var header = grdFiles.ColumnHeadersDefaultCellStyle;
             header.BackColor = dark ? Color.FromArgb(55, 55, 55) : Color.Empty;
             header.ForeColor = dark ? StyleManager.TextColor : Color.Empty;

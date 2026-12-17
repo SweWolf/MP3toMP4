@@ -12,11 +12,11 @@ namespace MP3toMP4
 
         private void InitializeComponent()
         {
-            grpLocation    = new GroupBox();
+            grpLocation    = new StyledGroupBox();
             chkDesktop     = new CheckBox();
             chkStartMenu   = new CheckBox();
             chkSendTo      = new CheckBox();
-            grpFor         = new GroupBox();
+            grpFor         = new StyledGroupBox();
             rdoCurrentUser = new RadioButton();
             rdoAllUsers    = new RadioButton();
             lblNote        = new Label();
@@ -152,11 +152,11 @@ namespace MP3toMP4
             PerformLayout();
         }
 
-        private GroupBox grpLocation;
+        private StyledGroupBox grpLocation;
         private CheckBox chkDesktop;
         private CheckBox chkStartMenu;
         private CheckBox chkSendTo;
-        private GroupBox grpFor;
+        private StyledGroupBox grpFor;
         private RadioButton rdoCurrentUser;
         private RadioButton rdoAllUsers;
         private Label lblNote;
