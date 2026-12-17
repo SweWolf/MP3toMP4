@@ -16,15 +16,33 @@ namespace MP3toMP4
     /// created, and switching a window that is already open leaves it half-themed (tried
     /// 2026-12-16). So a changed style is used from the next start.
     ///
-    /// Same idea as FileInfoViewer's SettingsService.ApplyStyle. Self-contained: to copy it to
-    /// another app, change the namespace and call <c>StyleManager.Apply(...)</c> in Program.Main
-    /// right after <c>ApplicationConfiguration.Initialize()</c>, and <c>StyleManager.ApplyTo(form)</c>
-    /// in the constructor of each window, after <c>InitializeComponent()</c>.
+    /// Same idea as FileInfoViewer's SettingsService.ApplyStyle.
+    ///
+    /// Copying it to another app (it does not know the app's settings: each app saves its own
+    /// style and color, in its own way):
+    ///   1. Change the namespace. The project needs implicit usings (System.Linq) and .NET 10 WinForms.
+    ///   2. The app keeps two settings: the style ("System" by default, "Light", "Dark", "Custom")
+    ///      and the Custom color ("#RRGGBB", <see cref="DefaultCustomColor"/> by default;
+    ///      <see cref="ParseColor"/> checks one).
+    ///   3. Program.Main, right after <c>ApplicationConfiguration.Initialize()</c>:
+    ///        StyleManager.ReadSwitches();
+    ///        if (StyleManager.ResetRequested) { /* save "System" and DefaultCustomColor */ }
+    ///        StyleManager.Apply(style, customColor);
+    ///      and the form gets the start arguments from <see cref="StartArguments"/> (the appearance
+    ///      switches removed) instead of Environment.GetCommandLineArgs().
+    ///   4. <c>StyleManager.ApplyTo(form)</c> in the constructor of each window, after InitializeComponent().
+    ///   5. Companions: StyledGroupBox.cs (use it instead of GroupBox in the designers) and, for apps
+    ///      with a tab control, StyledTabControl.cs. Anything the app paints itself asks IsDark,
+    ///      IsCustom, TextColor, DimTextColor, BorderColor and AccentColor.
+    ///   6. A Settings window with the style, the Text color button and the "restart now?" question
+    ///      (see MP3toMP4's SettingsForm and Form1.menuSettings_Click), and a help section.
     ///
     /// History:
     ///   2026-12-16  First version in MP3toMP4 (System / Light / Dark).
     ///   2026-12-16  Custom: Dark with a text color of the user's own (TextColor, AccentColor, ApplyTo).
     ///   2026-12-16  --safe-appearance / --reset-appearance / Shift at start (ReadSwitches, SafeMode, StartArguments), as in SweWolf File Explorer.
+    ///   2026-12-16  BorderColor and the Custom borders (EditBorder). ResetRequested: no longer writes to the app's
+    ///               settings, so the file does not depend on the app any more (the app saves the defaults itself).
     /// </summary>
     internal static class StyleManager
     {
@@ -38,6 +56,12 @@ namespace MP3toMP4
         /// </summary>
         public static bool SafeMode { get; private set; }
 
+        /// <summary>
+        /// <c>--reset-appearance</c> was given: the app should save the default style ("System") and
+        /// <see cref="DefaultCustomColor"/> for good. This run then uses them, so call it before <see cref="Apply"/>.
+        /// </summary>
+        public static bool ResetRequested { get; private set; }
+
         /// <summary>The start arguments, with the program's own path first (like Environment.GetCommandLineArgs) and without the appearance switches.</summary>
         public static string[] StartArguments { get; private set; } = Environment.GetCommandLineArgs();
 
@@ -45,8 +69,8 @@ namespace MP3toMP4
         private static extern short GetAsyncKeyState(int vKey);
 
         /// <summary>
-        /// Reads <c>--safe-appearance</c>, <c>--reset-appearance</c> (which also puts the default style and
-        /// text color back for good) and the Shift key, once at start-up, before <see cref="Apply"/>.
+        /// Reads <c>--safe-appearance</c>, <c>--reset-appearance</c> (see <see cref="ResetRequested"/>) and the
+        /// Shift key, once at start-up, before <see cref="Apply"/>.
         /// </summary>
         public static void ReadSwitches()
         {
@@ -57,11 +81,7 @@ namespace MP3toMP4
             {
                 try { safe = (GetAsyncKeyState(0x10) & 0x8000) != 0; } catch { }   // Shift held while the program starts
             }
-            if (reset)
-            {
-                AppSettings.AppStyle = "System";
-                AppSettings.CustomColor = DefaultCustomColor;
-            }
+            ResetRequested = reset;
             SafeMode = safe && !reset;
             StartArguments = all.Where(a => !a.Equals(SafeSwitch, StringComparison.OrdinalIgnoreCase)
                                          && !a.Equals(ResetSwitch, StringComparison.OrdinalIgnoreCase)).ToArray();

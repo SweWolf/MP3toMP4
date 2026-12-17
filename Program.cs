@@ -13,6 +13,11 @@ namespace MP3toMP4
             ApplicationConfiguration.Initialize();
             // --safe-appearance / --reset-appearance / Shift held: a way out of an unreadable style
             StyleManager.ReadSwitches();
+            if (StyleManager.ResetRequested)
+            {
+                AppSettings.AppStyle = "System";
+                AppSettings.CustomColor = StyleManager.DefaultCustomColor;
+            }
             // Light, Dark, Custom or System, before the first window exists
             StyleManager.Apply(AppSettings.AppStyle, AppSettings.CustomColor);
             Application.Run(new Form1());
