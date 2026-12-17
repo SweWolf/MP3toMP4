@@ -52,7 +52,7 @@ namespace MP3toMP4
         }
 
         // -------------------------------------------------------------------------
-        // Style (color scheme): "System" (default, follows Windows) | "Light" | "Dark"
+        // Style (color scheme): "System" (default, follows Windows) | "Light" | "Dark" | "Custom"
         // -------------------------------------------------------------------------
 
         private static readonly string AppStyleFile = Path.Combine(
@@ -71,7 +71,7 @@ namespace MP3toMP4
                     if (File.Exists(AppStyleFile))
                     {
                         string v = File.ReadAllText(AppStyleFile, System.Text.Encoding.UTF8).Trim();
-                        if (v == "System" || v == "Light" || v == "Dark")
+                        if (v == "System" || v == "Light" || v == "Dark" || v == "Custom")
                         {
                             _cachedAppStyle = v;
                             return v;
@@ -89,6 +89,49 @@ namespace MP3toMP4
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(AppStyleFile)!);
                     File.WriteAllText(AppStyleFile, value, System.Text.Encoding.UTF8);
+                }
+                catch { /* never crash the host app */ }
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // Style "Custom": the color of the text, as "#RRGGBB" (default light blue)
+        // -------------------------------------------------------------------------
+
+        private static readonly string CustomColorFile = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "SweWolfSoftware", "MP3toMP4", "custom-color.txt");
+
+        private static string? _cachedCustomColor;
+
+        public static string CustomColor
+        {
+            get
+            {
+                if (_cachedCustomColor != null) return _cachedCustomColor;
+                try
+                {
+                    if (File.Exists(CustomColorFile))
+                    {
+                        string v = File.ReadAllText(CustomColorFile, System.Text.Encoding.UTF8).Trim();
+                        if (StyleManager.ParseColor(v) != null)
+                        {
+                            _cachedCustomColor = v.ToUpperInvariant();
+                            return _cachedCustomColor;
+                        }
+                    }
+                }
+                catch { }
+                _cachedCustomColor = StyleManager.DefaultCustomColor;
+                return _cachedCustomColor;
+            }
+            set
+            {
+                _cachedCustomColor = value;
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(CustomColorFile)!);
+                    File.WriteAllText(CustomColorFile, value, System.Text.Encoding.UTF8);
                 }
                 catch { /* never crash the host app */ }
             }

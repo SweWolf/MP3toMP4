@@ -24,7 +24,7 @@ A Windows desktop application that turns an audio file into a video file. The vi
 - **Live progress bar** with estimated remaining time, and **Cancel** at any time (the unfinished file is deleted)
 - **Safety checks** before converting: offers to create a missing output folder, asks before overwriting an existing file, and catches characters that aren't allowed in file names
 - **After converting**: **Open File**, **Open Folder** and **Open Log File** buttons, and a sound or message when the conversion is finished
-- **Settings** (**Tools > Settings**): check for a new version at startup, default output folder, default output format, audio quality (384 or 192 kbit/s AAC), style (System, Light or Dark), and what happens when a conversion is finished
+- **Settings** (**Tools > Settings**): check for a new version at startup, default output folder, default output format, audio quality (384 or 192 kbit/s AAC), style (System, Light, Dark, or Custom with a text color of your own), and what happens when a conversion is finished
 - **Create Shortcut** (**Tools > Create Shortcut...**): add the app to your Desktop, Start Menu or Send To menu
 - **Keyboard shortcuts**, for example Ctrl+E to convert
 - **Help** (**Help > MP3 to MP4 Help**, F1): a complete user guide

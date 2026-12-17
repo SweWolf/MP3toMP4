@@ -11,8 +11,10 @@ namespace MP3toMP4
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            // Light, Dark or System, before the first window exists
-            StyleManager.Apply(AppSettings.AppStyle);
+            // --safe-appearance / --reset-appearance / Shift held: a way out of an unreadable style
+            StyleManager.ReadSwitches();
+            // Light, Dark, Custom or System, before the first window exists
+            StyleManager.Apply(AppSettings.AppStyle, AppSettings.CustomColor);
             Application.Run(new Form1());
         }
     }

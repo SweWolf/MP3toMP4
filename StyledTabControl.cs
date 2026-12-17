@@ -10,7 +10,7 @@
 //   2026-12-06  First version (Settings window of SweWolf Media Player).
 //   2026-12-06  A tab with a disabled page cannot be chosen and is drawn grey.
 //   2026-12-06  Looks like the tabs of SweWolf File Explorer: accent line on the selected tab, bold text, rounded corners, gaps, hover.
-//   2026-12-16  Copied to MP3toMP4 as StyledTabControl, used in Light and Dark; text color from StyleManager.IsDark.
+//   2026-12-16  Copied to MP3toMP4 as StyledTabControl, used in Light and Dark; colors from StyleManager (TextColor, DimTextColor, AccentColor).
 
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
@@ -114,8 +114,8 @@ namespace MP3toMP4
             Color border = dark ? ControlPaint.Light(page, 0.35f) : Color.FromArgb(185, 185, 185);
             Color idle = dark ? ControlPaint.Dark(page, 0.3f) : Color.FromArgb(226, 226, 226);
             Color hover = dark ? ControlPaint.Light(page, 0.25f) : Color.FromArgb(212, 212, 212);
-            Color text = dark ? Color.FromArgb(240, 240, 240) : SystemColors.ControlText;
-            Color accent = AccentColor();
+            Color text = StyleManager.TextColor;
+            Color accent = StyleManager.AccentColor;
 
             g.Clear(Parent?.BackColor ?? page);
             if (TabCount == 0)
@@ -166,7 +166,7 @@ namespace MP3toMP4
                 }
                 Rectangle label = r;
                 label.Y += line / 2;
-                TextRenderer.DrawText(g, TabPages[i].Text, selected ? bold : Font, label, enabled ? text : (StyleManager.IsDark ? Color.FromArgb(130, 130, 130) : SystemColors.GrayText),
+                TextRenderer.DrawText(g, TabPages[i].Text, selected ? bold : Font, label, enabled ? text : StyleManager.DimTextColor,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                     TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
                 if (selected && Focused && ShowFocusCues)
@@ -176,24 +176,6 @@ namespace MP3toMP4
                     ControlPaint.DrawFocusRectangle(g, focus, text, page);
                 }
             }
-        }
-
-        // The Windows accent color (Settings > Personalization > Colors); the highlight color when it cannot be read.
-        private static Color AccentColor()
-        {
-            try
-            {
-                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\DWM");
-                if (key?.GetValue("AccentColor") is int abgr)
-                {
-                    return Color.FromArgb(255, abgr & 0xFF, (abgr >> 8) & 0xFF, (abgr >> 16) & 0xFF);
-                }
-            }
-            catch
-            {
-                // fall through
-            }
-            return SystemColors.Highlight;
         }
 
         // A rectangle with rounded top corners.

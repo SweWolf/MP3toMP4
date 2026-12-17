@@ -21,6 +21,9 @@ namespace MP3toMP4
 
             // Background
             bool dark = StyleManager.IsDark;
+            // The Custom style fills with its color; the text on it is black or white, whichever reads better
+            Color fillColor = StyleManager.IsCustom ? StyleManager.AccentColor : Color.FromArgb(6, 176, 37);
+            bool darkText = !dark || (fillColor.GetBrightness() > 0.55f && percent > 0.5f);
             using (var back = new SolidBrush(dark ? Color.FromArgb(55, 55, 55) : Color.FromArgb(225, 225, 225)))
                 g.FillRectangle(back, rect);
 
@@ -28,7 +31,7 @@ namespace MP3toMP4
             if (percent > 0)
             {
                 var fill = new Rectangle(rect.X, rect.Y, (int)(rect.Width * percent), rect.Height);
-                using var brush = new SolidBrush(Color.FromArgb(6, 176, 37));
+                using var brush = new SolidBrush(fillColor);
                 g.FillRectangle(brush, fill);
             }
 
@@ -43,12 +46,12 @@ namespace MP3toMP4
             float ty        = (rect.Height - textSize.Height) / 2f;
 
             // Outline in the opposite color (draw at offsets): white around dark text, black around white text
-            using (var outline = new SolidBrush(Color.FromArgb(200, dark ? Color.Black : Color.White)))
+            using (var outline = new SolidBrush(Color.FromArgb(200, darkText ? Color.White : Color.Black)))
                 foreach (var offset in new[] { (-1,-1),(1,-1),(-1,1),(1,1) })
                     g.DrawString(text, font, outline, tx + offset.Item1, ty + offset.Item2);
 
             // The text on top
-            g.DrawString(text, font, dark ? Brushes.White : Brushes.Black, tx, ty);
+            g.DrawString(text, font, darkText ? Brushes.Black : Brushes.White, tx, ty);
         }
     }
 }

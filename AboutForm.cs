@@ -7,6 +7,7 @@ namespace MP3toMP4
         public AboutForm()
         {
             InitializeComponent();
+            StyleManager.ApplyTo(this);
             ApplyStyleColors();
 
             var fvi = System.Diagnostics.FileVersionInfo.GetVersionInfo(Application.ExecutablePath);
@@ -38,13 +39,14 @@ namespace MP3toMP4
         {
             bool dark = StyleManager.IsDark;
             pnlContent.BackColor = dark ? Color.FromArgb(32, 32, 32) : Color.White;
-            lblDescription.ForeColor = dark ? Color.FromArgb(225, 225, 225) : Color.FromArgb(50, 50, 50);
-            lblCopyright.ForeColor = dark ? Color.FromArgb(160, 160, 160) : Color.FromArgb(120, 120, 120);
-            lblBuiltWithHeader.ForeColor = dark ? Color.FromArgb(225, 225, 225) : Color.FromArgb(50, 50, 50);
-            lblBuiltWith.ForeColor = dark ? Color.FromArgb(190, 190, 190) : Color.FromArgb(80, 80, 80);
+            bool custom = StyleManager.IsCustom;
+            lblDescription.ForeColor = custom ? StyleManager.TextColor : dark ? Color.FromArgb(225, 225, 225) : Color.FromArgb(50, 50, 50);
+            lblCopyright.ForeColor = custom ? StyleManager.DimTextColor : dark ? Color.FromArgb(160, 160, 160) : Color.FromArgb(120, 120, 120);
+            lblBuiltWithHeader.ForeColor = custom ? StyleManager.TextColor : dark ? Color.FromArgb(225, 225, 225) : Color.FromArgb(50, 50, 50);
+            lblBuiltWith.ForeColor = custom ? StyleManager.TextColor : dark ? Color.FromArgb(190, 190, 190) : Color.FromArgb(80, 80, 80);
             foreach (LinkLabel link in new[] { lnkGitHub, lnkFfmpeg })
             {
-                link.LinkColor = dark ? Color.FromArgb(110, 170, 255) : Color.FromArgb(0, 0, 255);
+                link.LinkColor = custom ? StyleManager.TextColor : dark ? Color.FromArgb(110, 170, 255) : Color.FromArgb(0, 0, 255);
                 link.ActiveLinkColor = dark ? Color.FromArgb(160, 200, 255) : Color.FromArgb(255, 0, 0);
                 link.VisitedLinkColor = link.LinkColor;
             }

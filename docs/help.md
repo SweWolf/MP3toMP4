@@ -480,8 +480,17 @@ It is not used for MKV files, which always keep the full quality.
 - **System**: follows the light or dark setting of Windows. This is the choice from the start.
 - **Light**: always light colors.
 - **Dark**: always dark colors.
+- **Custom**: dark colors with a **Text color** of your own. Click the colored button next to **Text color** to
+  choose it. The color is also used for the line on the selected tab, the progress bar and the links.
+  A color that is too dark to read on the dark background is made lighter. The check marks and the
+  frames around the selected control keep the color of Windows.
 
 The new style is used the next time MP3 to MP4 starts.
+
+If a text color makes the windows hard to read, start the program with `--safe-appearance` (add it at the
+end of the Target of a shortcut), or hold **Shift** while it starts. That run uses the System style and
+nothing is saved, so you can open **Tools > Settings** and choose another color. `--reset-appearance`
+does the same and also puts the System style and the default text color back for good.
 
 ### When the Conversion Is Finished
 

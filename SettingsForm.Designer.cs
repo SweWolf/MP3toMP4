@@ -23,6 +23,8 @@ namespace MP3toMP4
             grpStyle = new GroupBox();
             cboStyle = new ComboBox();
             lblStyleHint = new Label();
+            lblTextColor = new Label();
+            btnTextColor = new Button();
             grpUpdate = new GroupBox();
             cboNewVersionCheck = new ComboBox();
             lblNewVersionCheck = new Label();
@@ -176,6 +178,8 @@ namespace MP3toMP4
             //
             // grpStyle
             //
+            grpStyle.Controls.Add(btnTextColor);
+            grpStyle.Controls.Add(lblTextColor);
             grpStyle.Controls.Add(lblStyleHint);
             grpStyle.Controls.Add(cboStyle);
             grpStyle.Location = new Point(12, 358);
@@ -189,7 +193,7 @@ namespace MP3toMP4
             //
             cboStyle.DropDownStyle = ComboBoxStyle.DropDownList;
             cboStyle.FormattingEnabled = true;
-            cboStyle.Items.AddRange(new object[] { "System", "Light", "Dark" });
+            cboStyle.Items.AddRange(new object[] { "System", "Light", "Dark", "Custom" });
             cboStyle.Location = new Point(10, 24);
             cboStyle.Name = "cboStyle";
             cboStyle.Size = new Size(218, 23);
@@ -198,7 +202,29 @@ namespace MP3toMP4
                 "The colors of the program.\n" +
                 "System: follows the light or dark setting of Windows, and changes with it.\n" +
                 "Light: always light colors.\n" +
-                "Dark: always dark colors.");
+                "Dark: always dark colors.\n" +
+                "Custom: dark colors with a text color of your own.");
+            //
+            // lblTextColor
+            //
+            lblTextColor.AutoSize = true;
+            lblTextColor.Location = new Point(250, 28);
+            lblTextColor.Name = "lblTextColor";
+            lblTextColor.TabIndex = 2;
+            lblTextColor.Text = "Text color";
+            //
+            // btnTextColor
+            //
+            btnTextColor.FlatStyle = FlatStyle.Flat;
+            btnTextColor.Location = new Point(320, 23);
+            btnTextColor.Name = "btnTextColor";
+            btnTextColor.Size = new Size(60, 25);
+            btnTextColor.TabIndex = 3;
+            btnTextColor.UseVisualStyleBackColor = false;
+            btnTextColor.Click += btnTextColor_Click;
+            toolTip.SetToolTip(btnTextColor,
+                "The color of the text in the Custom style. A color that is too dark to read\n" +
+                "on the dark background is made lighter.");
             //
             // lblStyleHint
             //
@@ -530,6 +556,8 @@ namespace MP3toMP4
         private GroupBox grpStyle;
         private ComboBox cboStyle;
         private Label lblStyleHint;
+        private Label lblTextColor;
+        private Button btnTextColor;
         private GroupBox grpAudio;
         private Label lblOptimizeAudioFor;
         private ComboBox cboOptimizeAudioFor;

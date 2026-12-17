@@ -8,6 +8,7 @@ namespace MP3toMP4
         public CreateShortcutForm(string exePath)
         {
             InitializeComponent();
+            StyleManager.ApplyTo(this);
             _exePath = exePath;
             _appName = Application.ProductName ?? Path.GetFileNameWithoutExtension(exePath);
         }

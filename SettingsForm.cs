@@ -7,6 +7,7 @@ namespace MP3toMP4
         public SettingsForm()
         {
             InitializeComponent();
+            StyleManager.ApplyTo(this);
 
             // The Designer sets ClientSize before ControlBox = false / FixedDialog, and changing
             // those keeps the window size, so the client area ends up ~33 px too short and the
@@ -30,6 +31,9 @@ namespace MP3toMP4
             // Item 0 = "Quality (Recommended)", item 1 = "Smaller File Size"
             cboOptimizeAudioFor.SelectedIndex = AppSettings.OptimizeAudioFor == "Smaller File Size" ? 1 : 0;
             cboStyle.SelectedItem = AppSettings.AppStyle;
+            _customColor = AppSettings.CustomColor;
+            ShowCustomColor();
+            cboStyle.SelectedIndexChanged += (_, _) => ShowCustomColor();
 
             cboFinishedSound.Items.AddRange(SoundLibrary.GetAvailableSounds().ToArray());
             cboFinishedSound.Items.Add(CustomSoundSentinel);
@@ -69,6 +73,30 @@ namespace MP3toMP4
             chkAutosaveProjects.Checked = AppSettings.AutosaveProjects == "Yes";
             chkRestoreDraft.Checked = AppSettings.RestoreDraftAfterCrash == "Yes";
             numRecentProjects.Value = AppSettings.RecentProjectsToShow;
+        }
+
+        private string _customColor = StyleManager.DefaultCustomColor;
+
+        /// <summary>The color button and its label are only there for the Custom style.</summary>
+        private void ShowCustomColor()
+        {
+            bool custom = cboStyle.SelectedItem?.ToString() == "Custom";
+            lblTextColor.Visible = btnTextColor.Visible = custom;
+            Color color = StyleManager.ParseColor(_customColor) ?? Color.White;
+            btnTextColor.BackColor = color;
+            btnTextColor.FlatAppearance.BorderColor = Color.Gray;
+        }
+
+        private void btnTextColor_Click(object? sender, EventArgs e)
+        {
+            using var dlg = new ColorDialog
+            {
+                FullOpen = true,
+                Color = StyleManager.ParseColor(_customColor) ?? Color.White
+            };
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            _customColor = StyleManager.ToHex(dlg.Color);
+            ShowCustomColor();
         }
 
         private bool IsPlaySoundSelected => cboActionWhenFinished.SelectedItem?.ToString() == "Play a Sound";
@@ -235,6 +263,7 @@ namespace MP3toMP4
 
             // Used from the next start (Program.Main): WinForms themes a window when it is created
             AppSettings.AppStyle = cboStyle.SelectedItem?.ToString() ?? "System";
+            AppSettings.CustomColor = _customColor;
 
             DialogResult = DialogResult.OK;
             Close();

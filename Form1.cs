@@ -183,6 +183,7 @@ namespace MP3toMP4
         {
             InitializeComponent();
 
+            StyleManager.ApplyTo(this);   // the text color of the Custom style
             ApplyStyleColors();
 
             btnBrowseForMp3File.Click += BtnBrowseForMp3File_Click;
@@ -354,7 +355,7 @@ namespace MP3toMP4
             InitProjects();
 
             // Start argument: a project file (opened once the window is shown) or an audio file
-            string[] args = Environment.GetCommandLineArgs();
+            string[] args = StyleManager.StartArguments;
             if (args.Length > 1 && File.Exists(args[1]))
             {
                 if (ProjectFiles.LooksLikeJson(args[1]))
@@ -2228,7 +2229,7 @@ namespace MP3toMP4
             }
             // Started without a file: after a crash, offer the draft that was in use. Not when a
             // file was given: the user is then starting on something else.
-            else if (Environment.GetCommandLineArgs().Length <= 1)
+            else if (StyleManager.StartArguments.Length <= 1)
                 AskToRestoreCrashedDraft();
         }
 
@@ -2288,7 +2289,8 @@ namespace MP3toMP4
             tabImage.Invalidate();
 
             // The default link colors are dark blue: unreadable on dark
-            lnkVideoFile.LinkColor = dark ? Color.FromArgb(110, 170, 255) : Color.FromArgb(0, 0, 255);
+            lnkVideoFile.LinkColor = StyleManager.IsCustom ? StyleManager.TextColor
+                : dark ? Color.FromArgb(110, 170, 255) : Color.FromArgb(0, 0, 255);
             lnkVideoFile.ActiveLinkColor = dark ? Color.FromArgb(160, 200, 255) : Color.FromArgb(255, 0, 0);
             lnkVideoFile.VisitedLinkColor = lnkVideoFile.LinkColor;
 
@@ -2298,7 +2300,7 @@ namespace MP3toMP4
             grdFiles.GridColor = dark ? Color.FromArgb(80, 80, 80) : SystemColors.ControlDark;
             var header = grdFiles.ColumnHeadersDefaultCellStyle;
             header.BackColor = dark ? Color.FromArgb(55, 55, 55) : Color.Empty;
-            header.ForeColor = dark ? Color.White : Color.Empty;
+            header.ForeColor = dark ? StyleManager.TextColor : Color.Empty;
             header.SelectionBackColor = header.BackColor;
             header.SelectionForeColor = header.ForeColor;
             var rowHeader = grdFiles.RowHeadersDefaultCellStyle;
@@ -2307,8 +2309,8 @@ namespace MP3toMP4
             rowHeader.SelectionBackColor = header.BackColor;
             rowHeader.SelectionForeColor = header.ForeColor;
             grdFiles.DefaultCellStyle.BackColor = dark ? Color.FromArgb(32, 32, 32) : Color.Empty;
-            grdFiles.DefaultCellStyle.ForeColor = dark ? Color.White : Color.Empty;
-            colDuration.DefaultCellStyle.ForeColor = dark ? Color.FromArgb(150, 150, 150) : SystemColors.GrayText;
+            grdFiles.DefaultCellStyle.ForeColor = dark ? StyleManager.TextColor : Color.Empty;
+            colDuration.DefaultCellStyle.ForeColor = StyleManager.DimTextColor;
         }
 
         private void menuNewVersion_Click(object? sender, EventArgs e)
@@ -2494,7 +2496,7 @@ namespace MP3toMP4
                     if (last) durCell.Tag = null;
 
                     bool typed = IsTypedDuration(durCell);
-                    durCell.Style.ForeColor = typed ? (StyleManager.IsDark ? Color.White : SystemColors.ControlText) : Color.Empty;
+                    durCell.Style.ForeColor = typed ? StyleManager.TextColor : Color.Empty;
                     if (typed) continue;
 
                     string duration = "";
