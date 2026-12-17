@@ -20,7 +20,8 @@ namespace MP3toMP4
             float     percent = Maximum > 0 ? (float)Value / Maximum : 0f;
 
             // Background
-            using (var back = new SolidBrush(Color.FromArgb(225, 225, 225)))
+            bool dark = StyleManager.IsDark;
+            using (var back = new SolidBrush(dark ? Color.FromArgb(55, 55, 55) : Color.FromArgb(225, 225, 225)))
                 g.FillRectangle(back, rect);
 
             // Filled portion
@@ -32,7 +33,7 @@ namespace MP3toMP4
             }
 
             // Border
-            ControlPaint.DrawBorder(g, rect, Color.FromArgb(180, 180, 180), ButtonBorderStyle.Solid);
+            ControlPaint.DrawBorder(g, rect, dark ? Color.FromArgb(100, 100, 100) : Color.FromArgb(180, 180, 180), ButtonBorderStyle.Solid);
 
             // Percentage text — drawn twice for a readable outline effect
             string text     = $"{percent * 100:0}%";
@@ -41,13 +42,13 @@ namespace MP3toMP4
             float tx        = (rect.Width  - textSize.Width)  / 2f;
             float ty        = (rect.Height - textSize.Height) / 2f;
 
-            // White outline (draw at offsets)
-            using (var outline = new SolidBrush(Color.FromArgb(200, Color.White)))
+            // Outline in the opposite color (draw at offsets): white around dark text, black around white text
+            using (var outline = new SolidBrush(Color.FromArgb(200, dark ? Color.Black : Color.White)))
                 foreach (var offset in new[] { (-1,-1),(1,-1),(-1,1),(1,1) })
                     g.DrawString(text, font, outline, tx + offset.Item1, ty + offset.Item2);
 
-            // Dark text on top
-            g.DrawString(text, font, Brushes.Black, tx, ty);
+            // The text on top
+            g.DrawString(text, font, dark ? Brushes.White : Brushes.Black, tx, ty);
         }
     }
 }

@@ -473,6 +473,16 @@ This only decides what is suggested. You can still change the extension of each 
 
 It is not used for MKV files, which always keep the full quality.
 
+### Style
+
+*New in the next version.* The colors of the program:
+
+- **System**: follows the light or dark setting of Windows. This is the choice from the start.
+- **Light**: always light colors.
+- **Dark**: always dark colors.
+
+The new style is used the next time MP3 to MP4 starts.
+
 ### When the Conversion Is Finished
 
 **Action** decides what happens when a conversion is finished:

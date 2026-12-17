@@ -64,7 +64,7 @@
             txtInputEnd = new TextBox();
             txtInputStart = new TextBox();
             chkTrimToRange = new CheckBox();
-            tabImage = new TabControl();
+            tabImage = new StyledTabControl();
             tabSingle = new TabPage();
             txtVideoText = new TextBox();
             radText = new RadioButton();
@@ -1049,7 +1049,7 @@
         private Button btnOpenLogFile;
         private Button btnOpenFolder;
         private Button btnOpenFile;
-        private TabControl tabImage;
+        private StyledTabControl tabImage;
         private TabPage tabSingle;
         private TabPage tabMultiple;
         private DataGridView grdFiles;

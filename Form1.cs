@@ -183,6 +183,8 @@ namespace MP3toMP4
         {
             InitializeComponent();
 
+            ApplyStyleColors();
+
             btnBrowseForMp3File.Click += BtnBrowseForMp3File_Click;
             btnBrowsForImageFile.Click += BtnBrowseForImageFile_Click;
             cmdBrowseForMP4File.Click += CmdBrowseForMP4File_Click;
@@ -298,7 +300,7 @@ namespace MP3toMP4
             colFile.SortMode = DataGridViewColumnSortMode.NotSortable;
             colStart.SortMode = DataGridViewColumnSortMode.NotSortable;
             colDuration.SortMode = DataGridViewColumnSortMode.NotSortable;
-            colDuration.DefaultCellStyle.ForeColor = SystemColors.GrayText;
+            // (the colors of the grid, and the gray of this column, are set by ApplyStyleColors)
 
             // The last image runs until the end of the audio, so its duration depends on the trim range too
             txtInputStart.TextChanged += (_, _) => ScheduleRecalculateDurations();
@@ -2265,6 +2267,50 @@ namespace MP3toMP4
             }
         }
 
+        /// <summary>
+        /// The colors the app sets itself (the standard controls follow the style by themselves):
+        /// the "new version" menu item is green, a lighter green on dark; the progress bar paints itself.
+        /// </summary>
+        private void ApplyStyleColors()
+        {
+            bool dark = StyleManager.IsDark;
+            menuNewVersion.ForeColor = dark ? Color.FromArgb(110, 215, 155) : Color.Green;
+            progressBar.Invalidate();
+
+            // The tab control paints itself (StyledTabControl); the pages get one color of our own in both styles
+            Color pageColor = dark ? Color.FromArgb(40, 40, 40) : Color.FromArgb(250, 250, 250);
+            tabImage.PageColor = pageColor;
+            foreach (TabPage page in new[] { tabSingle, tabMultiple })
+            {
+                page.UseVisualStyleBackColor = false;
+                page.BackColor = pageColor;
+            }
+            tabImage.Invalidate();
+
+            // The default link colors are dark blue: unreadable on dark
+            lnkVideoFile.LinkColor = dark ? Color.FromArgb(110, 170, 255) : Color.FromArgb(0, 0, 255);
+            lnkVideoFile.ActiveLinkColor = dark ? Color.FromArgb(160, 200, 255) : Color.FromArgb(255, 0, 0);
+            lnkVideoFile.VisitedLinkColor = lnkVideoFile.LinkColor;
+
+            // The grid: its headers and background come from the visual style (light), so dark colors are set by hand
+            grdFiles.EnableHeadersVisualStyles = !dark;
+            grdFiles.BackgroundColor = dark ? Color.FromArgb(45, 45, 45) : SystemColors.AppWorkspace;
+            grdFiles.GridColor = dark ? Color.FromArgb(80, 80, 80) : SystemColors.ControlDark;
+            var header = grdFiles.ColumnHeadersDefaultCellStyle;
+            header.BackColor = dark ? Color.FromArgb(55, 55, 55) : Color.Empty;
+            header.ForeColor = dark ? Color.White : Color.Empty;
+            header.SelectionBackColor = header.BackColor;
+            header.SelectionForeColor = header.ForeColor;
+            var rowHeader = grdFiles.RowHeadersDefaultCellStyle;
+            rowHeader.BackColor = header.BackColor;
+            rowHeader.ForeColor = header.ForeColor;
+            rowHeader.SelectionBackColor = header.BackColor;
+            rowHeader.SelectionForeColor = header.ForeColor;
+            grdFiles.DefaultCellStyle.BackColor = dark ? Color.FromArgb(32, 32, 32) : Color.Empty;
+            grdFiles.DefaultCellStyle.ForeColor = dark ? Color.White : Color.Empty;
+            colDuration.DefaultCellStyle.ForeColor = dark ? Color.FromArgb(150, 150, 150) : SystemColors.GrayText;
+        }
+
         private void menuNewVersion_Click(object? sender, EventArgs e)
         {
             if (_updateReleasePageUrl != null)
@@ -2448,7 +2494,7 @@ namespace MP3toMP4
                     if (last) durCell.Tag = null;
 
                     bool typed = IsTypedDuration(durCell);
-                    durCell.Style.ForeColor = typed ? SystemColors.ControlText : Color.Empty;
+                    durCell.Style.ForeColor = typed ? (StyleManager.IsDark ? Color.White : SystemColors.ControlText) : Color.Empty;
                     if (typed) continue;
 
                     string duration = "";

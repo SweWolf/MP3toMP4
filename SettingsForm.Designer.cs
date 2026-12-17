@@ -20,6 +20,9 @@ namespace MP3toMP4
             grpAudio = new GroupBox();
             cboOptimizeAudioFor = new ComboBox();
             lblOptimizeAudioFor = new Label();
+            grpStyle = new GroupBox();
+            cboStyle = new ComboBox();
+            lblStyleHint = new Label();
             grpUpdate = new GroupBox();
             cboNewVersionCheck = new ComboBox();
             lblNewVersionCheck = new Label();
@@ -53,6 +56,7 @@ namespace MP3toMP4
             grpOutputFolder.SuspendLayout();
             grpOutputFormat.SuspendLayout();
             grpAudio.SuspendLayout();
+            grpStyle.SuspendLayout();
             grpActionWhenFinished.SuspendLayout();
             grpProjects.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numRecentProjects).BeginInit();
@@ -170,6 +174,41 @@ namespace MP3toMP4
             grpAudio.TabStop = false;
             grpAudio.Text = "Audio";
             //
+            // grpStyle
+            //
+            grpStyle.Controls.Add(lblStyleHint);
+            grpStyle.Controls.Add(cboStyle);
+            grpStyle.Location = new Point(12, 358);
+            grpStyle.Name = "grpStyle";
+            grpStyle.Size = new Size(510, 82);
+            grpStyle.TabIndex = 4;
+            grpStyle.TabStop = false;
+            grpStyle.Text = "Style";
+            //
+            // cboStyle
+            //
+            cboStyle.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboStyle.FormattingEnabled = true;
+            cboStyle.Items.AddRange(new object[] { "System", "Light", "Dark" });
+            cboStyle.Location = new Point(10, 24);
+            cboStyle.Name = "cboStyle";
+            cboStyle.Size = new Size(218, 23);
+            cboStyle.TabIndex = 0;
+            toolTip.SetToolTip(cboStyle,
+                "The colors of the program.\n" +
+                "System: follows the light or dark setting of Windows, and changes with it.\n" +
+                "Light: always light colors.\n" +
+                "Dark: always dark colors.");
+            //
+            // lblStyleHint
+            //
+            lblStyleHint.AutoSize = true;
+            lblStyleHint.ForeColor = SystemColors.GrayText;
+            lblStyleHint.Location = new Point(10, 52);
+            lblStyleHint.Name = "lblStyleHint";
+            lblStyleHint.TabIndex = 1;
+            lblStyleHint.Text = "The new style is used the next time the program starts.";
+            //
             // lblOptimizeAudioFor
             //
             lblOptimizeAudioFor.AutoSize = true;
@@ -207,7 +246,7 @@ namespace MP3toMP4
             grpActionWhenFinished.Location = new Point(534, 12);
             grpActionWhenFinished.Name = "grpActionWhenFinished";
             grpActionWhenFinished.Size = new Size(510, 210);
-            grpActionWhenFinished.TabIndex = 4;
+            grpActionWhenFinished.TabIndex = 5;
             grpActionWhenFinished.TabStop = false;
             grpActionWhenFinished.Text = "When the Conversion Is Finished";
             //
@@ -302,7 +341,7 @@ namespace MP3toMP4
             grpProjects.Location = new Point(534, 228);
             grpProjects.Name = "grpProjects";
             grpProjects.Size = new Size(510, 271);
-            grpProjects.TabIndex = 5;
+            grpProjects.TabIndex = 6;
             grpProjects.TabStop = false;
             grpProjects.Text = "Projects";
             //
@@ -420,7 +459,7 @@ namespace MP3toMP4
             btnOK.Location = new Point(828, 511);
             btnOK.Name = "btnOK";
             btnOK.Size = new Size(105, 27);
-            btnOK.TabIndex = 6;
+            btnOK.TabIndex = 7;
             btnOK.Text = "OK";
             btnOK.UseVisualStyleBackColor = true;
             btnOK.Click += btnOK_Click;
@@ -432,7 +471,7 @@ namespace MP3toMP4
             btnCancel.Location = new Point(939, 511);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(105, 27);
-            btnCancel.TabIndex = 7;
+            btnCancel.TabIndex = 8;
             btnCancel.Text = "Cancel";
             btnCancel.UseVisualStyleBackColor = true;
             btnCancel.Click += btnCancel_Click;
@@ -449,6 +488,7 @@ namespace MP3toMP4
             Controls.Add(grpOutputFolder);
             Controls.Add(grpOutputFormat);
             Controls.Add(grpAudio);
+            Controls.Add(grpStyle);
             Controls.Add(grpActionWhenFinished);
             Controls.Add(grpProjects);
             Controls.Add(btnOK);
@@ -468,6 +508,7 @@ namespace MP3toMP4
             grpOutputFormat.ResumeLayout(false);
             grpAudio.ResumeLayout(false);
             grpAudio.PerformLayout();
+            grpStyle.ResumeLayout(false);
             grpActionWhenFinished.ResumeLayout(false);
             grpActionWhenFinished.PerformLayout();
             grpProjects.ResumeLayout(false);
@@ -486,6 +527,9 @@ namespace MP3toMP4
         private ToolTip toolTip;
         private GroupBox grpOutputFormat;
         private ComboBox cboDefaultOutputFormat;
+        private GroupBox grpStyle;
+        private ComboBox cboStyle;
+        private Label lblStyleHint;
         private GroupBox grpAudio;
         private Label lblOptimizeAudioFor;
         private ComboBox cboOptimizeAudioFor;

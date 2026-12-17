@@ -52,6 +52,49 @@ namespace MP3toMP4
         }
 
         // -------------------------------------------------------------------------
+        // Style (color scheme): "System" (default, follows Windows) | "Light" | "Dark"
+        // -------------------------------------------------------------------------
+
+        private static readonly string AppStyleFile = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "SweWolfSoftware", "MP3toMP4", "app-style.txt");
+
+        private static string? _cachedAppStyle;
+
+        public static string AppStyle
+        {
+            get
+            {
+                if (_cachedAppStyle != null) return _cachedAppStyle;
+                try
+                {
+                    if (File.Exists(AppStyleFile))
+                    {
+                        string v = File.ReadAllText(AppStyleFile, System.Text.Encoding.UTF8).Trim();
+                        if (v == "System" || v == "Light" || v == "Dark")
+                        {
+                            _cachedAppStyle = v;
+                            return v;
+                        }
+                    }
+                }
+                catch { }
+                _cachedAppStyle = "System";
+                return _cachedAppStyle;
+            }
+            set
+            {
+                _cachedAppStyle = value;
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(AppStyleFile)!);
+                    File.WriteAllText(AppStyleFile, value, System.Text.Encoding.UTF8);
+                }
+                catch { /* never crash the host app */ }
+            }
+        }
+
+        // -------------------------------------------------------------------------
         // Default output folder: "" (default, meaning "same folder as the MP3 file")
         // -------------------------------------------------------------------------
 

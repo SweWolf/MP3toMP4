@@ -29,6 +29,7 @@ namespace MP3toMP4
             };
             // Item 0 = "Quality (Recommended)", item 1 = "Smaller File Size"
             cboOptimizeAudioFor.SelectedIndex = AppSettings.OptimizeAudioFor == "Smaller File Size" ? 1 : 0;
+            cboStyle.SelectedItem = AppSettings.AppStyle;
 
             cboFinishedSound.Items.AddRange(SoundLibrary.GetAvailableSounds().ToArray());
             cboFinishedSound.Items.Add(CustomSoundSentinel);
@@ -231,6 +232,9 @@ namespace MP3toMP4
             AppSettings.OptimizeAudioFor = cboOptimizeAudioFor.SelectedIndex == 1 ? "Smaller File Size" : "Quality";
             AppSettings.ActionWhenConversionFinished = cboActionWhenFinished.SelectedItem?.ToString() ?? "Play a Sound";
             AppSettings.FinishedConversionSoundFile = GetSelectedSoundIdentifier();
+
+            // Used from the next start (Program.Main): WinForms themes a window when it is created
+            AppSettings.AppStyle = cboStyle.SelectedItem?.ToString() ?? "System";
 
             DialogResult = DialogResult.OK;
             Close();

@@ -7,6 +7,7 @@ namespace MP3toMP4
         public AboutForm()
         {
             InitializeComponent();
+            ApplyStyleColors();
 
             var fvi = System.Diagnostics.FileVersionInfo.GetVersionInfo(Application.ExecutablePath);
             _currentVersion = new Version(fvi.FileMajorPart, fvi.FileMinorPart, fvi.FileBuildPart);
@@ -27,6 +28,26 @@ namespace MP3toMP4
                 }
             }
             catch { }
+        }
+
+        /// <summary>
+        /// The designer's colors are for the Light style. In the Dark style the white content
+        /// panel turns dark and its texts light (the navy header looks right in both).
+        /// </summary>
+        private void ApplyStyleColors()
+        {
+            bool dark = StyleManager.IsDark;
+            pnlContent.BackColor = dark ? Color.FromArgb(32, 32, 32) : Color.White;
+            lblDescription.ForeColor = dark ? Color.FromArgb(225, 225, 225) : Color.FromArgb(50, 50, 50);
+            lblCopyright.ForeColor = dark ? Color.FromArgb(160, 160, 160) : Color.FromArgb(120, 120, 120);
+            lblBuiltWithHeader.ForeColor = dark ? Color.FromArgb(225, 225, 225) : Color.FromArgb(50, 50, 50);
+            lblBuiltWith.ForeColor = dark ? Color.FromArgb(190, 190, 190) : Color.FromArgb(80, 80, 80);
+            foreach (LinkLabel link in new[] { lnkGitHub, lnkFfmpeg })
+            {
+                link.LinkColor = dark ? Color.FromArgb(110, 170, 255) : Color.FromArgb(0, 0, 255);
+                link.ActiveLinkColor = dark ? Color.FromArgb(160, 200, 255) : Color.FromArgb(255, 0, 0);
+                link.VisitedLinkColor = link.LinkColor;
+            }
         }
 
         private async void AboutForm_Shown(object? sender, EventArgs e)
